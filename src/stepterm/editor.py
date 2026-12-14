@@ -1,13 +1,16 @@
 """Interactive, in-memory SAS block editor."""
 
+import os
 import re
 import sys
 
 from prompt_toolkit import PromptSession
 from prompt_toolkit.completion import WordCompleter
+from prompt_toolkit.data_structures import Size
 from prompt_toolkit.key_binding import KeyBindings, KeyPressEvent
 from prompt_toolkit.lexers import PygmentsLexer
-from prompt_toolkit.output import defaults
+from prompt_toolkit.output.plain_text import PlainTextOutput
+from prompt_toolkit.output.vt100 import Vt100_Output
 from pygments.lexer import inherit
 from pygments.lexers import SASLexer
 from pygments.token import Keyword
@@ -22,6 +25,14 @@ _WORDS = (
 class _SteptermLexer(SASLexer):
     # Highlight shell commands and step keywords even at the start of the buffer.
     tokens = {"root": [(r"^(?::\w+|proc +\w+|data|run|quit)\b", Keyword.Reserved), inherit]}
+
+
+def _stderr_size() -> Size:
+    try:
+        columns, rows = os.get_terminal_size(sys.stderr.fileno())
+        return Size(rows=rows or 24, columns=columns or 80)
+    except OSError:
+        return Size(rows=24, columns=80)
 
 
 class Editor:
@@ -40,7 +51,13 @@ class Editor:
 
         output = None
         if sys.stdin.isatty() and not sys.stdout.isatty():
-            output = defaults.create_output(stdout=sys.stderr)
+            # Windows' default renderer always queries the stdout console handle,
+            # even when asked to render to stderr. A redirected handle is a file.
+            output = (
+                Vt100_Output(sys.stderr, _stderr_size, enable_cpr=False)
+                if sys.stderr.isatty()
+                else PlainTextOutput(sys.stderr)
+            )
 
         self.session = PromptSession(
             "sas> ",
