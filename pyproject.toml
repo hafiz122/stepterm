@@ -1,0 +1,41 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "stepterm"
+dynamic = ["version"]
+description = "A terminal for SAS programs with an optional SASPy connection and an offline teaching interpreter"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+dependencies = [
+  "prompt-toolkit>=3.0.43,<4",
+  "Pygments>=2.17,<3",
+  "rich>=13,<16",
+]
+
+[project.optional-dependencies]
+saspy = ["saspy>=5.110,<6"]
+test = ["pytest>=8,<10"]
+
+[project.scripts]
+stepterm = "stepterm.cli:main"
+
+[project.urls]
+Repository = "https://github.com/hafiz122/stepterm"
+Issues = "https://github.com/hafiz122/stepterm/issues"
+
+[tool.hatch.version]
+path = "src/stepterm/__init__.py"
+
+[tool.hatch.build.targets.sdist]
+include = ["/src/stepterm", "/examples", "/tests", "/CONTRIBUTING.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+
+[tool.ruff]
+line-length = 96

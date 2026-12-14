@@ -1,0 +1,33 @@
+# Local connections, credentials and SAS artifacts
+sascfg*.py
+.authinfo*
+_authinfo*
+.netrc
+.env
+.env.*
+*.pem
+*.key
+*.log
+*.lst
+*.sas7bdat
+*.sas7bcat
+*.xpt
+*history*
+*.sas
+!examples/*.sas
+
+# Local Python and editor files
+__pycache__/
+*.py[cod]
+.venv*/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage*
+htmlcov/
+dist/
+build/
+*.egg-info/
+.DS_Store
+.idea/
+.vscode/
