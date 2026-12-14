@@ -87,3 +87,13 @@ def test_redirected_stdout_uses_stderr_without_opening_a_console(keys, monkeypat
     assert output.stdout is sys.stderr
     assert isinstance(output, Vt100_Output if terminal else PlainTextOutput)
     assert output.get_size().columns > 0
+
+
+def test_editor_falls_back_to_standard_size_for_invalid_windows_descriptor(monkeypatch):
+    from stepterm import editor
+
+    def bad_descriptor(fd):
+        raise ValueError("bad file descriptor")
+
+    monkeypatch.setattr(editor.os, "get_terminal_size", bad_descriptor)
+    assert editor._stderr_size() == (24, 80)

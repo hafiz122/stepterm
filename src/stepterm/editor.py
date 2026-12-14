@@ -31,7 +31,7 @@ def _stderr_size() -> Size:
     try:
         columns, rows = os.get_terminal_size(sys.stderr.fileno())
         return Size(rows=rows or 24, columns=columns or 80)
-    except OSError:
+    except (OSError, ValueError):
         return Size(rows=24, columns=80)
 
 
